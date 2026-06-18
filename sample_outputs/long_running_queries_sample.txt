@@ -1,0 +1,21 @@
+SQL> @long_running_queries.sql
+
+============== LONG OPERATIONS IN PROGRESS (LONGOPS) ===================
+
+SESSION_ID     USERNAME         OPERATION                    PCT_DONE  ELAPSED_S REMAINING_S SQL_ID
+-------------- ---------------- ---------------------------- -------- ---------- ----------- --------------
+1:330,1145     BATCH_USER       Table Scan                       63.2        118          69 8gk2yq3m1xr4a
+2:221,5567     RPT_POOL         Sort Output                      88.0         44           6 c7h0wn5pq9d2x
+
+=============== LONG-ACTIVE SESSIONS (> 60s ACTIVE) ====================
+
+SESSION_ID     USERNAME         ACTIVE_SECS SQL_ID         EVENT
+-------------- ---------------- ----------- -------------- ----------------------------
+1:418,2207     APP_USER                 742 d92mfk1qpw7za  enq: TX - row lock contention
+1:512,9980     APP_USER                 515 d92mfk1qpw7za  enq: TX - row lock contention
+1:330,1145     BATCH_USER               120 8gk2yq3m1xr4a  ON CPU
+
+-- Read: the Table Scan (8gk2yq3m1xr4a) is 63% done with ~69s left -- genuinely working,
+-- not stuck, so killing it loses progress. The two APP_USER sessions, by contrast, have
+-- been active 12+ min doing nothing but waiting on a row lock -- those are the real
+-- problem (blocked by the batch). Let the scan finish or tune it; clear the lock first.

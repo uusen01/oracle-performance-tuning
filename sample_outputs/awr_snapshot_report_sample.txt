@@ -1,0 +1,45 @@
+SQL> @awr_snapshot_report.sql
+
+================ RECENT AWR SNAPSHOTS (LAST 2 DAYS) ====================
+
+SNAP_ID INSTANCE   BEGIN_TIME           END_TIME
+------- ---------- -------------------- --------------------
+   4828 1          2026-06-16 12:00     2026-06-16 13:00
+   4829 1          2026-06-16 13:00     2026-06-16 14:00
+   4830 1          2026-06-17 13:00     2026-06-17 14:00
+   4831 1          2026-06-17 14:00     2026-06-17 15:00
+   4832 1          2026-06-17 15:00     2026-06-17 16:00
+
+====== AWR REPORT (snaps 4830 -> 4832) -- spool to a file ======
+(spooling to awr_report_4830_4832.html)
+
+--- excerpt of the generated AWR report (HTML rendered as text) ---
+
+WORKLOAD REPOSITORY report for
+DB Name   DB Id        Instance   Release      Host
+ORADEMO   1234567890   ORADEMO1   21.0.0.0.0   (sanitized)
+
+              Snap Id      Snap Time            Sessions  Cursors/Session
+Begin Snap:      4830   17-Jun-26 13:00:00          248              4.1
+End   Snap:      4832   17-Jun-26 15:00:00          261              4.3
+              Elapsed:    120.00 (mins)
+              DB Time:  3,640.20 (mins)
+
+Top 10 Foreground Events by Total Wait Time
+Event                          Waits        Total Wait Time (s)   % DB time  Wait Class
+------------------------------ ------------ ------------------- ----------- -----------
+db file scattered read         29,118,004              9,884        45.2     User I/O
+DB CPU                                                  6,002        27.5
+enq: TX - row lock contention      88,210              4,003        18.3     Application
+log file sync                   1,442,000                900         4.1     Commit
+
+SQL ordered by Elapsed Time
+Elapsed (s)  Executions  Elapsed/Exec  %Total  SQL Id
+-----------  ----------  ------------  ------  -------------
+   4,118.6          142        29.00     32.1  8gk2yq3m1xr4a
+   1,002.4       18,640         0.05      7.8  c7h0wn5pq9d2x
+
+-- Read: over this 2-hour window DB Time was 3,640 min against 120 min elapsed -- the
+-- system is heavily loaded. 45% of DB time is "db file scattered read" (full scans),
+-- and the #1 SQL by elapsed is the same 8gk2yq3m1xr4a. AWR confirms the live findings
+-- with hard, time-bounded numbers -- exactly what you attach to a tuning recommendation.

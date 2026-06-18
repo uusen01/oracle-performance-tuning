@@ -1,0 +1,34 @@
+SQL> @ash_analysis.sql
+
+========= TOP ACTIVITY BY EVENT (last 30 min, ASH) ==========
+
+EVENT                              WAIT_CLASS       DB_TIME_S    PCT
+---------------------------------- ---------------- --------- ------
+db file scattered read             User I/O             4,210   46.8
+ON CPU                             CPU                  2,520   28.0
+enq: TX - row lock contention      Application          1,640   18.2
+log file sync                      Commit                 410    4.6
+direct path write                  User I/O               202    2.2
+
+============= TOP SQL BY DB TIME (last 30 min) ==============
+
+SQL_ID         DB_TIME_S    PCT
+-------------- --------- ------
+8gk2yq3m1xr4a      4,002   44.5
+c7h0wn5pq9d2x        980   10.9
+d92mfk1qpw7za        640    7.1
+a1b9zk4tr6m8s        410    4.6
+
+=========== TOP SESSIONS BY DB TIME (last 30 min) ===========
+
+SESSION_ID     USERNAME         DB_TIME_S
+-------------- ---------------- ---------
+330,1145       BATCH_USER           4,118
+221,5567       RPT_POOL               980
+418,2207       APP_USER               742
+
+-- Read: in the last 30 minutes one SQL (8gk2yq3m1xr4a) accounts for 44.5% of all DB
+-- time, run by one session (BATCH_USER 330,1145), and the dominant wait is full-scan
+-- I/O. ASH pins the spike to a specific statement, session, and wait in a tight window
+-- -- the precise, defensible evidence to drive the fix (index/partition + commit the
+-- batch). Every script in this repo points at the same root cause.

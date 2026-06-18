@@ -1,0 +1,18 @@
+SQL> @top_sql.sql
+
+=============== TOP SQL IN SHARED POOL (BLENDED COST) ===================
+
+SQL_ID         PARSING_SCHEMA          EXECS GETS_PER_EXEC READS_PER_EXEC  ELAPSED_S    CPU_S SQL_TEXT
+-------------- ---------------- ------------ ------------- -------------- ---------- -------- --------------------------------------------
+8gk2yq3m1xr4a  APP_OWNER                  142    21,004,118      1,920,540    4,118.6  3,902.1 SELECT /*+ FULL(f) */ COUNT(*) FROM mail_eve
+c7h0wn5pq9d2x  RPT_OWNER               18,640        96,210            812    1,002.4    884.0 SELECT route_id, SUM(pieces) FROM scan_histo
+d92mfk1qpw7za  APP_OWNER              412,889         1,204             18      640.2    240.5 UPDATE mail_event_fact SET status = :1 WHERE
+a1b9zk4tr6m8s  ETL_LOADER                 96     1,880,400        980,210      590.7    180.2 INSERT /*+ APPEND */ INTO scan_history SELEC
+f4w8xn2mq7p0c  RPT_OWNER                2,204        44,880            120      210.9    160.4 SELECT * FROM v_daily_volume WHERE day = :1
+
+(Pull a plan with: SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR('<sql_id>')); )
+
+-- Read: sql_id 8gk2yq3m1xr4a dominates -- 21M buffer gets PER execution from a FULL
+-- hint on mail_event_fact, ~4,100s elapsed. One statement, biggest win. Pull its plan,
+-- confirm the full scan, and add/repair the index or remove the hint. The RPT_OWNER
+-- query is run 18,640 times -- modest per-exec, but worth a look for caching.

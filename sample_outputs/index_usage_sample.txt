@@ -1,0 +1,29 @@
+SQL> @index_usage.sql
+
+====== SECTION A: UNUSED INDEXES (Oracle 12.2+ : DBA_INDEX_USAGE) =======
+
+OWNER              INDEX_NAME                     TOTAL_ACCESS LAST_USED
+------------------ ------------------------------ ------------ ----------
+APP_OWNER          SCAN_HISTORY_IX2                          0
+APP_OWNER          MAIL_EVENT_FACT_IX5                       0
+RPT_OWNER          V_DAILY_VOLUME_IX1                        0
+
+== SECTION B: 11g / 12.1 USAGE (requires ALTER INDEX ... MONITORING USAGE) ==
+
+INDEX_NAME                     TABLE_NAME                   MON USED START_MONITORING
+------------------------------ ---------------------------- --- ---- -------------------
+ADDRESS_DIM_IX3                ADDRESS_DIM                  YES NO   2026-05-18 09:00:01
+ROUTE_DIM_IX2                  ROUTE_DIM                    YES YES  2026-05-18 09:00:01
+
+========= SECTION C: UNUSABLE / INVISIBLE INDEXES ======================
+
+OWNER              INDEX_NAME                     TABLE_NAME                   STATUS       VISIBILITY
+------------------ ------------------------------ ---------------------------- ------------ ----------
+APP_OWNER          SCAN_HISTORY_IX4               SCAN_HISTORY                 UNUSABLE     VISIBLE
+APP_OWNER          MAIL_EVENT_FACT_IX6            MAIL_EVENT_FACT              VALID        INVISIBLE
+
+-- Read: three indexes have zero accesses (Section A) and add overhead to every DML on
+-- those big tables -- candidates to drop after confirming no quarter-end job needs them.
+-- SCAN_HISTORY_IX4 is UNUSABLE (rebuild or drop) and MAIL_EVENT_FACT_IX6 is INVISIBLE
+-- (maintained but ignored by plans -- decide: make visible or drop). Index cleanup
+-- here will speed the heavy INSERT into scan_history.

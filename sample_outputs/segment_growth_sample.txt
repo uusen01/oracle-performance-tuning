@@ -1,0 +1,26 @@
+SQL> @segment_growth.sql
+
+===================== LARGEST SEGMENTS (CURRENT) =======================
+
+OWNER              SEGMENT_NAME                 SEGMENT_TYPE     SIZE_GB
+------------------ ---------------------------- -------------- ---------
+APP_OWNER          MAIL_EVENT_FACT              TABLE             41.20
+APP_OWNER          SCAN_HISTORY                 TABLE             18.90
+APP_OWNER          MAIL_EVENT_FACT_PK           INDEX             14.60
+APP_OWNER          SCAN_HISTORY_IX1             INDEX              9.70
+APP_OWNER          ADDRESS_DIM                  TABLE              7.30
+APP_OWNER          ROUTE_DIM                    TABLE              4.10
+
+======= SEGMENT GROWTH OVER AWR WINDOW (Diagnostics Pack only) =========
+
+OWNER              SEGMENT_NAME                 SEGMENT_TYPE   GROWTH_GB
+------------------ ---------------------------- -------------- ---------
+APP_OWNER          MAIL_EVENT_FACT              TABLE              2.85
+APP_OWNER          SCAN_HISTORY                 TABLE              1.40
+APP_OWNER          MAIL_EVENT_FACT_PK           INDEX              0.90
+APP_OWNER          AUDIT_LOG                    TABLE              0.55
+
+-- Read: MAIL_EVENT_FACT is both the largest segment (41 GB) and the fastest-growing
+-- (~2.85 GB across the AWR window). It is also the table behind the heavy full scan.
+-- Strong case for range-partitioning it by date: enables partition pruning (kills the
+-- full scan), faster purges, and smaller index maintenance.

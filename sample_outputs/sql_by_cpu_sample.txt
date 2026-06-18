@@ -1,0 +1,15 @@
+SQL> @sql_by_cpu.sql
+
+===================== TOP SQL BY CPU TIME ==============================
+
+SQL_ID         PARSING_SCHEMA          EXECS     CPU_S CPU_PER_EXEC_S  ELAPSED_S CPU_PCT SQL_TEXT
+-------------- ---------------- ------------ --------- -------------- ---------- ------- ----------------------------------------
+8gk2yq3m1xr4a  APP_OWNER                  142   3,902.1         27.480    4,118.6    94.7 SELECT /*+ FULL(f) */ COUNT(*) FROM mail_
+c7h0wn5pq9d2x  RPT_OWNER               18,640     884.0          0.047    1,002.4    88.2 SELECT route_id, SUM(pieces) FROM scan_hi
+d92mfk1qpw7za  APP_OWNER              412,889     240.5          0.001      640.2    37.6 UPDATE mail_event_fact SET status = :1 WH
+a1b9zk4tr6m8s  ETL_LOADER                 96     180.2          1.877      590.7    30.5 INSERT /*+ APPEND */ INTO scan_history SE
+
+-- Read: 8gk2yq3m1xr4a is CPU-bound (94.7% of elapsed is CPU) -- it burns CPU walking
+-- 21M blocks per run, the signature of a full scan that should be an index range scan.
+-- The UPDATE and INSERT are only 30-38% CPU, so they spend most time waiting (I/O /
+-- commit) -- chase those in wait_events.sql, not here.

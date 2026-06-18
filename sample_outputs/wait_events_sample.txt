@@ -1,0 +1,29 @@
+SQL> @wait_events.sql
+
+=================== TOP NON-IDLE WAIT EVENTS ===========================
+
+EVENT                                  WAIT_CLASS                  WAITS       TIME_S   AVG_MS
+-------------------------------------- ---------------- ---------------- ------------ --------
+db file scattered read                 User I/O            48,221,004      9,884.2     0.20
+db file sequential read                User I/O            61,004,880      6,120.5     0.10
+enq: TX - row lock contention          Application            120,440      4,002.7    33.23
+log file sync                          Commit               2,884,019      1,440.8     0.50
+direct path write                      User I/O               980,210        820.4     0.84
+latch: cache buffers chains            Concurrency          4,118,900        410.2     0.10
+gc cr block 2-way                      Cluster                880,540        300.1     0.34
+
+=============== WAIT CLASS SUMMARY (incl. DB CPU) ======================
+
+WAIT_CLASS         TIME_S    PCT
+-------------- ---------- ------
+User I/O         16,825.1   52.8
+DB CPU            8,902.4   28.0
+Application       4,002.7   12.6
+Commit            1,440.8    4.5
+Concurrency         410.2    1.3
+Cluster             300.1    0.9
+
+-- Read: this instance is I/O-bound -- 52.8% of time in User I/O, dominated by
+-- "db file scattered read" (multiblock = full scans). That aligns with the full-scan
+-- COUNT(*) from the SQL reports: fix that plan and scattered-read time should drop.
+-- Application class (12.6%) is the row-lock contention seen in active_sessions.

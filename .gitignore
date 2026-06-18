@@ -1,0 +1,26 @@
+# SQL*Plus / SQLcl run artifacts
+*.log
+*.lst
+*.trc
+*.spool
+spool/
+
+# Generated AWR/ASH reports (may contain real instance data)
+awr_report*.html
+awr_report*.txt
+ash_report*.html
+*.html
+
+# Local connection details / secrets
+tnsnames.ora
+sqlnet.ora
+*.env
+login.sql
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/

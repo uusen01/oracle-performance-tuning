@@ -1,0 +1,31 @@
+SQL> @undo_usage.sql
+
+=================== UNDO SPACE BY STATUS ===============================
+
+TABLESPACE_NAME      STATUS             GB
+-------------------- ------------ ---------
+UNDOTBS1             ACTIVE            18.40
+UNDOTBS1             UNEXPIRED          6.20
+UNDOTBS1             EXPIRED            2.10
+
+============ UNDO RETENTION vs LONGEST QUERY (LAST 24h) ================
+
+PARAMETER                          VALUE
+---------------------------------- --------------------
+UNDO_RETENTION (sec, configured)   900
+MAX QUERY LENGTH (sec, observed)   3420
+TUNED UNDO RETENTION (sec, recent) 1180
+
+=============== TOP UNDO-GENERATING TRANSACTIONS (LIVE) ================
+
+SESSION_ID     USERNAME          UNDO_BLOCKS USED_UNDO_MB SQL_ID
+-------------- ---------------- ------------ ------------ --------------
+1:330,1145     BATCH_USER          2,310,400       18,050 8gk2yq3m1xr4a
+1:903,1180     ETL_LOADER            120,880          944 a1b9zk4tr6m8s
+
+-- Read: a single uncommitted BATCH_USER transaction holds 18 GB of ACTIVE undo --
+-- that is what is filling UNDOTBS1. Worse, the longest query ran 3,420s but undo is
+-- only tuned to retain ~1,180s, so long reporting queries risk ORA-01555 "snapshot
+-- too old." Fix: get the batch to commit in smaller chunks, and size undo (or raise
+-- retention) to cover the longest query. The big batch is the same session behind the
+-- locking and CPU issues -- one root cause, several symptoms.

@@ -1,0 +1,15 @@
+SQL> @sql_by_elapsed_time.sql
+
+================= TOP SQL BY ELAPSED TIME (CPU vs WAIT) =================
+
+SQL_ID         PARSING_SCHEMA          EXECS  ELAPSED_S AVG_ELAPSED_S    CPU_S   WAIT_S ROWS_PER_EXEC SQL_TEXT
+-------------- ---------------- ------------ ---------- ------------- -------- -------- ------------- ------------------------------------
+8gk2yq3m1xr4a  APP_OWNER                  142    4,118.6        29.004  3,902.1    216.5             1 SELECT /*+ FULL(f) */ COUNT(*) FROM m
+c7h0wn5pq9d2x  RPT_OWNER               18,640    1,002.4         0.054    884.0    118.4           312 SELECT route_id, SUM(pieces) FROM sca
+d92mfk1qpw7za  APP_OWNER              412,889      640.2         0.002    240.5    399.7             1 UPDATE mail_event_fact SET status = :
+a1b9zk4tr6m8s  ETL_LOADER                 96      590.7         6.153    180.2    410.5     1,200,000 INSERT /*+ APPEND */ INTO scan_histor
+
+-- Read: the COUNT(*) is the worst by elapsed AND mostly CPU -- top tuning target.
+-- But note the UPDATE (412k execs, 399.7s WAIT vs 240.5s CPU) and the ETL INSERT
+-- (410.5s WAIT) are wait-bound, not CPU-bound. Their fix lives in wait analysis
+-- (row-lock contention and direct-path/commit waits), not in the plan alone.
