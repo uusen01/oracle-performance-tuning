@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="screenshots/oracle-performance-tuning-banner.png" width="100%">
+</p>
+
 # Oracle Performance Tuning
 
 A practitioner's toolkit of **read-only SQL diagnostic scripts** for Oracle performance
